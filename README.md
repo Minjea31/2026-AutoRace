@@ -1,5 +1,9 @@
 # 2026 AUTO RACE 스케일카 자율주행 경진대회
 
+ROS 2 Humble 기반 스케일카 자율주행 프로젝트입니다. 카메라·LiDAR 입력으로 차선과 표지를 인식하고 미션별 명령을 합쳐 차량을 제어합니다.
+
+[차선 주행 실행 가이드](docs/LANE_RUN.md) · [노드·토픽 명세](docs/architecture.md) · [대회 트랙 도면](assets/2026Track%20도면.pdf)
+
 ## Team
 
 <table>
@@ -49,9 +53,16 @@
 
 로컬 [draw.io 원본](docs/2026_AutoRace.drawio), [Flowchart 이미지](docs/2026_AutoRace.png)·[SVG](docs/2026_AutoRace.svg), [토픽·우선순위 명세](docs/architecture.md)도 함께 관리합니다.
 
+<details>
+<summary>노드와 토픽 흐름도 보기</summary>
+
+![센서 입력에서 인식·미션 노드를 거쳐 차량 제어 명령이 발행되는 흐름](docs/2026_AutoRace.png)
+
+</details>
+
 ## Workspaces
 
-8종 미션을 6개 미션 워크스페이스와 4개 공통 워크스페이스에서 처리합니다. 갈림길 A/B 주행은 `lane_ws`에 통합하며, `/yolo/LR_sign`의 Bool 결과로 좌·우 경로를 선택합니다. `mux_ws`가 선택한 후보를 `geometry_msgs/msg/Twist`로 변환해 차량에 `/cmd_vel`로 직접 발행합니다.
+미션 워크스페이스를 공통 인지·센서·제어 워크스페이스에 연결합니다. 갈림길 A/B 주행은 `lane_ws`에 통합하며, `/yolo/LR_sign`의 Bool 결과로 좌·우 경로를 선택합니다. `mux_ws`가 선택한 후보를 `geometry_msgs/msg/Twist`로 변환해 차량에 `/cmd_vel`로 직접 발행합니다.
 
 | 구분 | 워크스페이스 | 담당 기능 |
 | --- | --- | --- |
@@ -68,3 +79,7 @@
 | 공통 | [yolo_ws](yolo_ws/) | 방지턱·지그재그·보행자 표지판·갈림길·신호등·주차 인지 결과를 Bool 토픽으로 발행 |
 
 알고리즘과 입력·출력 토픽은 [워크스페이스별 정리](docs/architecture.md#워크스페이스별-알고리즘), 미사용 코드 삭제 전후 결과는 [검증 기록](docs/logic-cleanup.md)에 정리했습니다.
+
+## 실행 안내
+
+[차선 주행 실행 가이드](docs/LANE_RUN.md)에서 차량·노트북의 ROS 2 통신 설정, 워크스페이스별 빌드, TensorRT 엔진 준비와 발행 토픽 확인을 순서대로 따라갑니다. HSV, 딥 마스크, 퓨전 방식은 실행할 구성을 하나 선택합니다.
